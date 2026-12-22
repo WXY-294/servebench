@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ['17', '21', '25']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Build, self-tests and harness self-check
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Run scheduler ablation
+        run: |
+          java -jar build/servebench.jar ab
+
+      - name: Verify generated report
+        run: |
+          java -jar build/servebench.jar ab --html build/report.html
+          test -s build/report.html
