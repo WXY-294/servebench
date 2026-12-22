@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServeBench 调度策略对照实验</title>
+<style>
+:root {
+  --bg:#0d1117; --surface:#161b22; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --good:#3fb950;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65; }
+.hero { padding:48px 32px 36px; border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,#161b22 0%,#0d1117 100%); }
+.badge { display:inline-block; padding:3px 12px; border:1px solid var(--border);
+  border-radius:999px; font-size:13px; color:var(--accent); margin-bottom:14px; }
+.hero h1 { margin:0 0 8px; font-size:30px; }
+.subtitle { margin:0; color:var(--muted); font-size:15px; }
+main { max-width:1080px; margin:0 auto; padding:28px 32px 56px; }
+.card { background:var(--surface); border:1px solid var(--border);
+  border-radius:10px; padding:22px 24px; margin-bottom:22px; }
+.card h2 { margin:0 0 16px; font-size:18px; }
+.meta-grid { display:flex; flex-wrap:wrap; gap:10px; }
+.meta-item { background:#0d1117; border:1px solid var(--border); border-radius:6px;
+  padding:6px 12px; font-size:13px; color:var(--muted); }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th,td { padding:9px 12px; text-align:right; border-bottom:1px solid var(--border); }
+th { color:var(--muted); font-weight:600; font-size:13px; }
+th:first-child,td:first-child { text-align:left; }
+tbody tr:last-child td { border-bottom:none; }
+td.num { font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+td.good { color:var(--good); font-weight:600; }
+td.label { font-weight:600; }
+.findings { margin:0; padding-left:22px; }
+.findings li { margin-bottom:10px; }
+footer { border-top:1px solid var(--border); padding:22px 32px;
+  text-align:center; color:var(--muted); font-size:13px; }
+footer strong { color:var(--accent); }
+@media (max-width:720px){ main{padding:20px 16px 40px} .hero{padding:34px 18px 26px}
+  .hero h1{font-size:23px} table{font-size:12px} th,td{padding:8px 6px} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="badge">ServeBench</div>
+  <h1>ServeBench 调度策略对照实验</h1>
+  <p class="subtitle">同一份负载、同一套硬件，换个调度策略能省多少</p>
+</header>
+<main>
+<section class="card">
+  <h2>硬件与成本口径</h2>
+  <div class="meta-grid">
+    <div class="meta-item">GPU：A100-80G</div>
+    <div class="meta-item">单价：$1.80 / 小时</div>
+    <div class="meta-item">成本口径：GPU 占用时间 × 单价</div>
+    <div class="meta-item">负载：固定种子生成，完全可复现</div>
+  </div>
+</section>
+<section class="card">
+  <h2>负载：短问答</h2>
+  <table>
+    <thead>
+      <tr><th>调度策略</th><th>吞吐 tok/s</th><th>TTFT P99</th><th>E2E P99</th><th>显存峰值</th><th>前缀命中率</th><th>每百万 token</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">先来先服务</td><td class="num">48.8</td><td class="num">193120.0</td><td class="num">194860.0</td><td class="num">1%</td><td class="num">0%</td><td class="num">$10.246</td></tr>
+      <tr><td class="label">静态批处理</td><td class="num">1346.7</td><td class="num">3490.0</td><td class="num">5590.0</td><td class="num">27%</td><td class="num">0%</td><td class="num">$0.371</td></tr>
+      <tr><td class="label">连续批处理</td><td class="num good">1924.3</td><td class="num good">540.0</td><td class="num good">2680.0</td><td class="num">29%</td><td class="num">0%</td><td class="num">$0.260</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>负载：长文档摘要</h2>
+  <table>
+    <thead>
+      <tr><th>调度策略</th><th>吞吐 tok/s</th><th>TTFT P99</th><th>E2E P99</th><th>显存峰值</th><th>前缀命中率</th><th>每百万 token</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">先来先服务</td><td class="num">45.8</td><td class="num">364480.0</td><td class="num">370800.0</td><td class="num">9%</td><td class="num">0%</td><td class="num">$10.919</td></tr>
+      <tr><td class="label">静态批处理</td><td class="num">1235.9</td><td class="num good">6090.0</td><td class="num">12490.0</td><td class="num">82%</td><td class="num">77%</td><td class="num">$0.405</td></tr>
+      <tr><td class="label">连续批处理</td><td class="num good">1555.5</td><td class="num good">640.0</td><td class="num good">7920.0</td><td class="num">83%</td><td class="num">79%</td><td class="num">$0.321</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>负载：代码生成</h2>
+  <table>
+    <thead>
+      <tr><th>调度策略</th><th>吞吐 tok/s</th><th>TTFT P99</th><th>E2E P99</th><th>显存峰值</th><th>前缀命中率</th><th>每百万 token</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">先来先服务</td><td class="num">49.8</td><td class="num">1104840.0</td><td class="num">1127720.0</td><td class="num">1%</td><td class="num">0%</td><td class="num">$10.044</td></tr>
+      <tr><td class="label">静态批处理</td><td class="num">1293.1</td><td class="num good">19510.0</td><td class="num">43010.0</td><td class="num">45%</td><td class="num">19%</td><td class="num">$0.387</td></tr>
+      <tr><td class="label">连续批处理</td><td class="num good">2131.5</td><td class="num good">120.0</td><td class="num good">24000.0</td><td class="num">46%</td><td class="num">20%</td><td class="num">$0.235</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>负载：共享前缀</h2>
+  <table>
+    <thead>
+      <tr><th>调度策略</th><th>吞吐 tok/s</th><th>TTFT P99</th><th>E2E P99</th><th>显存峰值</th><th>前缀命中率</th><th>每百万 token</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">先来先服务</td><td class="num">47.7</td><td class="num">707880.0</td><td class="num">711940.0</td><td class="num">3%</td><td class="num">0%</td><td class="num">$10.475</td></tr>
+      <tr><td class="label">静态批处理</td><td class="num">1429.1</td><td class="num">16215.0</td><td class="num">21640.0</td><td class="num">31%</td><td class="num">80%</td><td class="num">$0.350</td></tr>
+      <tr><td class="label">连续批处理</td><td class="num good">2333.4</td><td class="num good">7000.0</td><td class="num good">12430.0</td><td class="num">37%</td><td class="num">82%</td><td class="num">$0.214</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>负载：混合流量</h2>
+  <table>
+    <thead>
+      <tr><th>调度策略</th><th>吞吐 tok/s</th><th>TTFT P99</th><th>E2E P99</th><th>显存峰值</th><th>前缀命中率</th><th>每百万 token</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">先来先服务</td><td class="num">48.1</td><td class="num">847300.0</td><td class="num">854880.0</td><td class="num">5%</td><td class="num">0%</td><td class="num">$10.404</td></tr>
+      <tr><td class="label">静态批处理</td><td class="num">1057.5</td><td class="num">26960.0</td><td class="num">35465.0</td><td class="num">69%</td><td class="num">62%</td><td class="num">$0.473</td></tr>
+      <tr><td class="label">连续批处理</td><td class="num good">2147.1</td><td class="num good">6815.0</td><td class="num good">14855.0</td><td class="num">87%</td><td class="num">66%</td><td class="num">$0.233</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>结论</h2>
+  <ul class="findings">
+    <li>连续批相对静态批：吞吐平均提升 60.0%，端到端 P99 平均降低 46.7%，每百万 token 成本平均降低 35.9%</li>
+    <li>先来先服务（不批处理）作为下界基线，吞吐只有连续批的 2.4% —— 批处理不是优化项，而是推理服务的前提</li>
+    <li>负载「短问答」下静态批的 P99（5590ms）是连续批（2680ms）的 2.1 倍 —— 批内最长的请求拖住了整批</li>
+    <li>负载「长文档摘要」下静态批的 P99（12490ms）是连续批（7920ms）的 1.6 倍 —— 批内最长的请求拖住了整批</li>
+    <li>负载「代码生成」下静态批的 P99（43010ms）是连续批（24000ms）的 1.8 倍 —— 批内最长的请求拖住了整批</li>
+    <li>负载「共享前缀」下静态批的 P99（21640ms）是连续批（12430ms）的 1.7 倍 —— 批内最长的请求拖住了整批</li>
+    <li>负载「混合流量」下静态批的 P99（35465ms）是连续批（14855ms）的 2.4 倍 —— 批内最长的请求拖住了整批</li>
+    <li>负载「长文档摘要」的前缀缓存命中率 79.4%，prefill 计算量大幅下降，这是共享 system prompt 场景下最直接的优化手段</li>
+    <li>负载「共享前缀」的前缀缓存命中率 81.9%，prefill 计算量大幅下降，这是共享 system prompt 场景下最直接的优化手段</li>
+    <li>负载「混合流量」的前缀缓存命中率 65.8%，prefill 计算量大幅下降，这是共享 system prompt 场景下最直接的优化手段</li>
+    <li>负载「短问答」下显存峰值利用率仅 28.8% —— 显存没跑满，加卡或调大 batch 都换不来吞吐，说明瓶颈在调度而不在资源</li>
+    <li>负载「代码生成」下显存峰值利用率仅 45.7% —— 显存没跑满，加卡或调大 batch 都换不来吞吐，说明瓶颈在调度而不在资源</li>
+    <li>负载「共享前缀」下显存峰值利用率仅 37.0% —— 显存没跑满，加卡或调大 batch 都换不来吞吐，说明瓶颈在调度而不在资源</li>
+  </ul>
+</section>
+</main>
+<footer>
+  <p>由 <strong>ServeBench</strong> 生成</p>
+</footer>
+</body>
+</html>
